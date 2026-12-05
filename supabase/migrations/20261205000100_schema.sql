@@ -2,7 +2,8 @@
 -- Money is integer paise. Times are timestamptz (UTC); the venue timezone is Asia/Kolkata.
 
 create extension if not exists btree_gist;
-create extension if not exists pgcrypto;
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
 
 -- ---------------------------------------------------------------------------
 -- Venue and configuration
@@ -163,7 +164,7 @@ create table bookings (
   id uuid primary key default gen_random_uuid(),
   venue_id uuid not null references venues(id) on delete cascade,
   ref text not null unique,
-  access_token text not null unique default encode(gen_random_bytes(18), 'hex'),
+  access_token text not null unique default encode(extensions.gen_random_bytes(18), 'hex'),
   customer_id uuid not null references customers(id),
   sport_id uuid not null references sports(id),
   source text not null check (source in ('web', 'owner_app', 'walk_in', 'phone', 'district', 'recurring')),

@@ -1,7 +1,7 @@
 # Progress log
 
 ## Status (5 Dec 2026)
-Phase 1 (booking engine, payments, notifications, owner app) is **built and tested locally**. Waiting on accounts to deploy.
+Phase 1 is **live in demo mode** at https://third-umpire-os.pages.dev (owner app: /admin). Supabase project in Mumbai (free), Cloudflare Pages (free). Payments run in simulated mode until Razorpay is connected.
 
 ## Completed
 **Booking engine**
@@ -32,14 +32,16 @@ Phase 1 (booking engine, payments, notifications, owner app) is **built and test
 - One-command deploy script, scheduler (pg_cron → dispatch every minute), row-level security on every table, audit log.
 
 ## Outstanding dependencies (from Robin)
-- [ ] Supabase account + project (Mumbai region)
-- [ ] Cloudflare account
+- [x] Supabase account + project (Mumbai region)
+- [x] Cloudflare account
 - [ ] Owner login email
 - [ ] Razorpay account (test keys now, KYC for live)
 - [ ] Meta developer app with WhatsApp test number; later a verified business number
 - [ ] Venue photos and Google review link (optional, for polish)
 
 ## Known issues / limits
+- Deploy script pins Supabase CLI v2 (v3 cannot prompt for login when launched by another program) and Wrangler v4.
+- During the first deploy a newer Wrangler published the app's source folder (code only, no secrets) to a temporary workers.dev address for about 2 minutes; that Worker was deleted and confirmed gone.
 - Edge functions are type-checked by reading only; they run for the first time at deploy (no Deno locally). Will be smoke-tested right after deploy.
 - Staff self-sign-up is open with email confirmation off (free tier has no email sending). The owner account is pre-created, but a staff email added in Settings should sign up promptly. Fix when upgrading: custom SMTP + confirmations on.
 - WhatsApp test number only delivers to 5 registered phones, and free-form texts only inside a 24 h window; production needs approved templates.

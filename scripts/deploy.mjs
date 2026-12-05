@@ -45,12 +45,12 @@ const sh = (cmd, opts = {}) => {
   if (r.status !== 0 && !opts.allowFail) { console.error(`\nFailed: ${cmd.replace(/=[^ ]+/g, '=***')}`); process.exit(r.status || 1) }
   return r.stdout || ''
 }
-const supa = (args, opts) => sh(`npx -y supabase@latest ${args}`, opts)
+const supa = (args, opts) => sh(`npx -y supabase@2 ${args}`, opts)
 
 // ---------------------------------------------------------------- Supabase
 if (want('db') || want('functions') || want('owner') || want('web')) {
   step('Supabase sign-in and link')
-  if (sh('npx -y supabase@latest projects list', { capture: true, allowFail: true }).trim() === '') supa('login')
+  if (sh('npx -y supabase@2 projects list', { capture: true, allowFail: true }).trim() === '') supa('login')
   supa(`link --project-ref ${REF}`)
 }
 
@@ -99,8 +99,8 @@ if (want('web')) {
   sh('cd web && npm ci && npm run build', { env: { VITE_SUPABASE_URL: API, VITE_SUPABASE_ANON_KEY: anon } })
 
   step('Cloudflare Pages: deploy')
-  sh(`npx -y wrangler@latest pages project create ${PAGES} --production-branch main`, { allowFail: true })
-  sh(`npx -y wrangler@latest pages deploy web/dist --project-name ${PAGES} --branch main --commit-dirty=true`)
+  sh(`npx -y wrangler@4 pages project create ${PAGES} --production-branch main`, { allowFail: true })
+  sh(`npx -y wrangler@4 pages deploy web/dist --project-name ${PAGES} --branch main --commit-dirty=true`)
 
   step('Auth config: site URL and redirects')
   const cfg = readFileSync('supabase/config.toml', 'utf8')

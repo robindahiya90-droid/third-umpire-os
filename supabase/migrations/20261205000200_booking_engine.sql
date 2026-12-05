@@ -473,7 +473,7 @@ begin
   if venue_settings(b.venue_id)->>'payment_mode' <> 'simulated' then raise exception 'NOT_IN_DEMO_MODE'; end if;
   if b.status not in ('held', 'expired') then raise exception 'NOTHING_TO_PAY'; end if;
   return apply_payment(b.id, 'simulated', greatest(b.amount_due_now_paise - b.paid_paise, 1), null,
-                       'sim_' || encode(gen_random_bytes(8), 'hex'), null, null, 'customer');
+                       'sim_' || encode(extensions.gen_random_bytes(8), 'hex'), null, null, 'customer');
 end $$;
 
 -- ---------------------------------------------------------------------------
