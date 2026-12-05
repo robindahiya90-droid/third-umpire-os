@@ -247,8 +247,12 @@ begin
   select * into t from message_templates where venue_id = p_venue and event = p_event and channel = 'whatsapp' and is_active
   order by (language = 'en') desc limit 1;
   if not found or coalesce(p_recipient, '') = '' then return; end if;
+  -- For an approved Meta template, parameters are positional: the order the {{names}} appear in the body.
   insert into outbox (venue_id, event, channel, recipient, booking_id, body, template_name, template_params)
-  values (p_venue, p_event, 'whatsapp', p_recipient, p_booking, render_template(t.body, p_vars), t.meta_template_name, p_vars);
+  values (p_venue, p_event, 'whatsapp', p_recipient, p_booking, render_template(t.body, p_vars), t.meta_template_name,
+          case when t.meta_template_name is null then p_vars
+               else coalesce((select jsonb_agg(coalesce(p_vars->>m[1], '') order by ord)
+                              from regexp_matches(t.body, '\{\{(\w+)\}\}', 'g') with ordinality as x(m, ord)), '[]'::jsonb) end);
 end $$;
 
 create or replace function enqueue_booking_message(p_booking uuid, p_event text) returns void

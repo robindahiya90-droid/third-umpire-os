@@ -228,4 +228,15 @@ begin
   assert (select count(*) from outbox where event = 'reminder' and booking_id = (h->>'booking_id')::uuid) = 1;
 end $$;
 
+\echo 'test 11: approved Meta templates get positional parameters in body order'
+do $$
+declare o outbox;
+begin
+  update message_templates set meta_template_name = 'booking_confirmed_v1', body = 'Hi {{name}}, {{sport}} on {{date}}. Ref {{ref}}.' where event = 'booking_confirmed';
+  perform enqueue_booking_message((select id from bookings where status = 'confirmed' limit 1), 'booking_confirmed');
+  select * into o from outbox where template_name = 'booking_confirmed_v1' order by id desc limit 1;
+  assert jsonb_typeof(o.template_params) = 'array' and jsonb_array_length(o.template_params) = 4, format('got %s', o.template_params);
+  assert o.template_params->>1 in ('Box Cricket', 'Pickleball'), format('second param should be the sport, got %s', o.template_params);
+end $$;
+
 \echo 'ALL DATABASE TESTS PASSED'
