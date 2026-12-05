@@ -11,12 +11,13 @@
 // deploy functions -> register cron -> build web -> deploy Pages ->
 // push auth config -> create the owner login and open a set-password link.
 
-import { execSync, spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { randomBytes } from 'node:crypto'
 import { platform } from 'node:os'
 
-const root = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
+const root = fileURLToPath(new URL('..', import.meta.url))
 process.chdir(root)
 
 const env = {}
@@ -80,7 +81,7 @@ if (want('functions')) {
   dispatch ||= randomBytes(24).toString('hex')
   const secrets = { DISPATCH_SECRET: dispatch }
   for (const k of ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'RAZORPAY_WEBHOOK_SECRET', 'WHATSAPP_TOKEN', 'WHATSAPP_PHONE_NUMBER_ID', 'WHATSAPP_TEMPLATE_LANG']) if (get(k)) secrets[k] = get(k)
-  execSync('mkdir -p supabase/.temp')
+  mkdirSync('supabase/.temp', { recursive: true })
   writeFileSync(secretsFile, Object.entries(secrets).map(([k, v]) => `${k}=${v}`).join('\n') + '\n')
   supa(`secrets set --env-file ${secretsFile} --project-ref ${REF}`)
   writeFileSync(secretsFile, '')
