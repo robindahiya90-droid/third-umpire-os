@@ -11,7 +11,7 @@ Phase 1 (booking engine, payments, notifications, owner app) is **built and test
 - Promo codes (percent/flat, cap, per-customer limit, expiry), partial advance payments, cancellation policy tiers with automatic refund amounts.
 
 **Customer site**
-- Premium dark design (graphite + volt), installable as an app, Hindi-friendly short flows.
+- Premium dark design (graphite + volt), installable as an app on phones.
 - Home with live next-free-slots, sport pages, date strip, slot grid with contiguous selection, checkout with live quote and coupon, booking page with countdown, ticket, calendar, directions, share and self-cancel.
 
 **Payments**
@@ -44,4 +44,4 @@ Phase 1 (booking engine, payments, notifications, owner app) is **built and test
 - Staff self-sign-up is open with email confirmation off (free tier has no email sending). The owner account is pre-created, but a staff email added in Settings should sign up promptly. Fix when upgrading: custom SMTP + confirmations on.
 - WhatsApp test number only delivers to 5 registered phones, and free-form texts only inside a 24 h window; production needs approved templates.
 - District.in bookings are not synced automatically; staff add them as blocks.
-- Supabase Free pauses a project after 7 days with no traffic; the every-minute scheduler keeps it active.
+- Supabase Free pauses a project after 7 days with no traffic; the every-minute scheduler calls the API, which should count as activity (to confirm after deploy).
