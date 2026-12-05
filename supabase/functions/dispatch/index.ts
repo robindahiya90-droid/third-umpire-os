@@ -29,6 +29,15 @@ Deno.serve(async (req) => {
   const db = admin()
   const report: Record<string, unknown> = {}
 
+  // One-time: register the every-minute cron job that calls this function.
+  if (new URL(req.url).searchParams.get('task') === 'setup') {
+    const secret = Deno.env.get('DISPATCH_SECRET')
+    if (!secret) return json({ error: 'DISPATCH_SECRET not set' }, 400)
+    const url = `${Deno.env.get('SUPABASE_URL')}/functions/v1/dispatch`
+    const { data, error } = await db.rpc('setup_scheduler', { p_dispatch_url: url, p_secret: secret })
+    return json(error ? { error: error.message } : data, error ? 500 : 200)
+  }
+
   // 1. Housekeeping
   report.expired = (await db.rpc('expire_holds')).data
   report.completed = (await db.rpc('complete_past_bookings')).data

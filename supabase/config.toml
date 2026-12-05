@@ -1,0 +1,33 @@
+# Supabase CLI config. Only the settings this app depends on are listed;
+# `scripts/deploy.mjs` rewrites site_url / redirect URLs before `supabase config push`.
+project_id = "third-umpire-os"
+
+[api]
+schemas = ["public"]
+max_rows = 1000
+
+[db]
+major_version = 17
+
+[auth]
+enabled = true
+site_url = "https://third-umpire-os.pages.dev"
+additional_redirect_urls = ["https://third-umpire-os.pages.dev/admin", "http://localhost:5173/admin"]
+jwt_expiry = 3600
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+double_confirm_changes = true
+
+# Edge functions check their own auth: the order function validates the booking
+# token, the webhook verifies Razorpay's signature, dispatch checks DISPATCH_SECRET.
+[functions.razorpay-order]
+verify_jwt = false
+
+[functions.razorpay-webhook]
+verify_jwt = false
+
+[functions.dispatch]
+verify_jwt = false

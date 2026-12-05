@@ -16,10 +16,11 @@ export const rank = (r: StaffMe['role']) => (r === 'owner' ? 3 : r === 'manager'
 export default function AdminApp() {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
   const [me, setMe] = useState<StaffMe | null | undefined>(undefined)
+  const [setPw, setSetPw] = useState(() => /type=(recovery|invite|magiclink)/.test(location.hash))
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
+    const { data } = supabase.auth.onAuthStateChange((e, s) => { setSession(s); if (e === 'PASSWORD_RECOVERY') setSetPw(true) })
     return () => data.subscription.unsubscribe()
   }, [])
 
@@ -32,6 +33,7 @@ export default function AdminApp() {
     return <div className="grid min-h-dvh place-items-center text-mist"><Spinner className="size-7" /></div>
   }
   if (!session) return <Login />
+  if (setPw) return <SetPassword onDone={() => setSetPw(false)} />
   if (!me) return <NotStaff email={session.user.email} />
 
   return (
@@ -124,6 +126,34 @@ function Login() {
         <button className="mt-5 w-full text-center text-sm text-mist hover:text-chalk" onClick={() => setMode(mode === 'in' ? 'up' : 'in')}>
           {mode === 'in' ? 'First time? Create your login' : 'Already have a login? Sign in'}
         </button>
+      </div>
+    </div>
+  )
+}
+
+function SetPassword({ onDone }: { onDone: () => void }) {
+  const toast = useToast()
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  async function submit(e: React.FormEvent) {
+    e.preventDefault(); setBusy(true)
+    try {
+      const r = await supabase.auth.updateUser({ password })
+      if (r.error) throw r.error
+      history.replaceState(null, '', location.pathname)
+      toast('Password saved. You are signed in.'); onDone()
+    } catch (err) { toast(errorText(err), 'err') } finally { setBusy(false) }
+  }
+  return (
+    <div className="grid min-h-dvh place-items-center px-5">
+      <div className="w-full max-w-sm animate-rise">
+        <Logo />
+        <h1 className="display mt-10 text-4xl">Set your password</h1>
+        <p className="mt-2 text-mist">You will use this with your email to sign in to the owner app.</p>
+        <form onSubmit={submit} className="mt-8 space-y-4">
+          <div><label className="label" htmlFor="npw">New password</label><input id="npw" className="field" type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /></div>
+          <button className="btn btn-volt w-full py-3.5" disabled={busy}>{busy ? <Spinner /> : 'Save and continue'}</button>
+        </form>
       </div>
     </div>
   )
