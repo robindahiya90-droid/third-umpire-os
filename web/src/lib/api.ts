@@ -41,7 +41,7 @@ export async function rpc<T = unknown>(fn: string, args: Record<string, unknown>
   const { data, error } = await supabase.rpc(fn, args)
   if (error) {
     const code = (error.message || '').trim()
-    throw new ApiError(code, FRIENDLY[code] || error.hint || 'Something went wrong. Please try again.')
+    throw new ApiError(code, error.hint || FRIENDLY[code] || 'Something went wrong. Please try again.')
   }
   return data as T
 }
